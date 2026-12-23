@@ -259,7 +259,7 @@ export function PickType() {
 export function getSchemaPath() {
   return () => '';
 }
-export function refs() {
+export function refs(): { $ref: string }[] {
   return [];
 }
 export function before() {
