@@ -65,7 +65,7 @@ function isDtoClass(typeRef: unknown): typeRef is Type<unknown> {
   // its own; its properties only exist in the generated metadata factory, which
   // is not applied to the prototype until the schema is explored.
   return (
-    typeof (typeRef as Type<unknown>)[METADATA_FACTORY_NAME] === 'function'
+    typeof (typeRef as Record<string, unknown>)[METADATA_FACTORY_NAME] === 'function'
   );
 }
 
@@ -142,7 +142,7 @@ export function DeepPartialType<T>(
     // the plugin-generated metadata factory, so both routes end up with the
     // nested DTO wrapped in `DeepPartialType`.
     function applyDeepPartialProperty(
-      metadata: Record<string, any>,
+      metadata: Record<string, unknown>,
       key: string
     ) {
       // Resolve the effective type, supporting lazy factory functions
@@ -197,8 +197,10 @@ export function DeepPartialType<T>(
       applyDeepPartialProperty(metadata, key);
     });
 
-    if (DeepPartialTypeClass[METADATA_FACTORY_NAME]) {
-      const pluginMetadata = DeepPartialTypeClass[METADATA_FACTORY_NAME]();
+    if ((DeepPartialTypeClass as Record<string, unknown>)[METADATA_FACTORY_NAME]) {
+      const pluginMetadata = (
+        DeepPartialTypeClass as Record<string, () => Record<string, unknown>>
+      )[METADATA_FACTORY_NAME]();
       const pluginFields = Object.keys(pluginMetadata);
       pluginFields.forEach((key) => {
         if (!fields.includes(key)) {
