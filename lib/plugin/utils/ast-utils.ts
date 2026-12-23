@@ -9,9 +9,11 @@ import * as ts from 'typescript';
 import {
   CallExpression,
   Decorator,
+  Expression,
   Identifier,
   LeftHandSideExpression,
   Node,
+  NodeArray,
   ObjectFlags,
   ObjectType,
   PropertyAccessExpression,
@@ -301,7 +303,7 @@ export function getTsDocTagsOfNode(node: Node, typeChecker: TypeChecker) {
 export function getTsDocErrorsOfNode(node: Node) {
   const docComment = getDocComment(node);
 
-  const tagResults = [];
+  const tagResults: Array<{ status: number; description: string }> = [];
   const errorParsingRegex = /{(\d+)}\s*(.*)/;
 
   const introspectTsDocTags = (docComment: DocComment) => {
@@ -338,7 +340,9 @@ export function getTsDocErrorsOfNode(node: Node) {
   return tagResults;
 }
 
-export function getDecoratorArguments(decorator: Decorator) {
+export function getDecoratorArguments(
+  decorator: Decorator
+): NodeArray<Expression> | Expression[] {
   const callExpression = decorator.expression;
   return (callExpression && (callExpression as CallExpression).arguments) || [];
 }
